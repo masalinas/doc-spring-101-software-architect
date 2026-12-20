@@ -12,9 +12,9 @@ import shutil
 import subprocess
 
 WORKSPACE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DOCS_DIR = os.path.join(WORKSPACE_DIR, "docs")
-HTML_PATH = os.path.join(DOCS_DIR, "spring-boot-architect-interview-workbook.html")
-PDF_PATH = os.path.join(WORKSPACE_DIR, "spring-boot-architect-interview-workbook.pdf")
+DIST_DIR = os.path.join(WORKSPACE_DIR, "dist")
+HTML_PATH = os.path.join(DIST_DIR, "spring-boot-architect-interview-workbook.html")
+PDF_PATH = os.path.join(DIST_DIR, "spring-boot-architect-interview-workbook.pdf")
 
 
 CSS_STYLES = r"""
@@ -982,13 +982,14 @@ def add_pdf_bookmarks(pdf_path, modules):
 def compile_pdf():
     """Genera el HTML y compila a PDF con Chrome Headless + pypdf."""
     modules, _, _ = load_content()
-    os.makedirs(DOCS_DIR, exist_ok=True)
+    os.makedirs(DIST_DIR, exist_ok=True)
     html_content = generate_html()
     with open(HTML_PATH, "w", encoding="utf-8") as f:
         f.write(html_content)
     print(f"HTML generado exitosamente en: {HTML_PATH} ({len(html_content):,} caracteres)")
 
     chrome_candidates = [
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
         "/opt/google/chrome/google-chrome",
         "/usr/bin/google-chrome-stable",
         "/usr/bin/google-chrome",

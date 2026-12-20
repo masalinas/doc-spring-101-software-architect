@@ -11,8 +11,8 @@ import subprocess
 import pypdf
 
 WORKSPACE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-HTML_PATH = os.path.join(WORKSPACE_DIR, "docs", "spring-boot-architect-interview-workbook.html")
-PDF_PATH = os.path.join(WORKSPACE_DIR, "spring-boot-architect-interview-workbook.pdf")
+HTML_PATH = os.path.join(WORKSPACE_DIR, "dist", "spring-boot-architect-interview-workbook.html")
+PDF_PATH = os.path.join(WORKSPACE_DIR, "dist", "spring-boot-architect-interview-workbook.pdf")
 
 EXPECTED_TOTAL_QUESTIONS = 101
 EXPECTED_MIN_OUTLINES = 5 + 20 + (EXPECTED_TOTAL_QUESTIONS * 2)  # 227 marcadores
@@ -188,9 +188,13 @@ def verify_pdf_links():
 def verify_pdf_indentation():
     """Valida que la extracción de texto del PDF conserva sangría de 2 y 4 espacios."""
     print("Verificando preservación de sangría en bloques de código (vía pdftotext)...")
-    res = subprocess.run(['pdftotext', PDF_PATH, '-'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    if res.returncode != 0:
+    try:
+        res = subprocess.run(['pdftotext', PDF_PATH, '-'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    except FileNotFoundError:
         print("ADVERTENCIA: pdftotext no disponible en el entorno para verificar texto extraído.")
+        return True
+    if res.returncode != 0:
+        print("ADVERTENCIA: pdftotext falló; omitiendo verificación de texto extraído.")
         return True
 
     all_lines = res.stdout.split('\n')

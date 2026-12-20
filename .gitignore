@@ -14,10 +14,9 @@ venv/
 ENV/
 env/
 *.egg-info/
-dist/
 build/
 
-# Temporary build files (keep generated PDF & HTML deliverables tracked)
+# Temporary build files (keep generated PDF & HTML deliverables in dist/ tracked)
 *.tmp
 *.pdf.tmp
 *.bak

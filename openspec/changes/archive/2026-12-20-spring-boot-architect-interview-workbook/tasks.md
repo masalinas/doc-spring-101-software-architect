@@ -16,7 +16,7 @@
 
 ## 3. Build, Documentation, and End-to-End Verification
 
-- [x] 3.1 Run `python3 scripts/generate_html_pdf.py` to generate `docs/spring-boot-architect-interview-workbook.html` and `spring-boot-architect-interview-workbook.pdf`, verifying both files exist and `pdfinfo` reports valid A4 pages and `Producer: pypdf`.
+- [x] 3.1 Run `python3 scripts/generate_html_pdf.py` to generate `dist/spring-boot-architect-interview-workbook.html` and `dist/spring-boot-architect-interview-workbook.pdf`, verifying both files exist and `pdfinfo` reports valid A4 pages and `Producer: pypdf`.
 - [x] 3.2 Run `python3 scripts/verify_workbook.py` and verify exit code `0` with 100/100 questions and solutions, 100% resolved HTML/PDF links, >= 224 sidebar outline bookmarks, and preserved code indentation.
-- [x] 3.3 Visually spot-check rendered pages of `spring-boot-architect-interview-workbook.pdf` (cover, TOC, sample question page, sample solution page with code block/callout) by converting sample pages to images or inspecting text layout to ensure zero overflow, clipping, or broken formatting.
+- [x] 3.3 Visually spot-check rendered pages of `dist/spring-boot-architect-interview-workbook.pdf` (cover, TOC, sample question page, sample solution page with code block/callout) by converting sample pages to images or inspecting text layout to ensure zero overflow, clipping, or broken formatting.
 - [x] 3.4 Create `README.md` documenting the workbook structure, module index, and exact regeneration/verification commands, and verify the documented commands match the working scripts.

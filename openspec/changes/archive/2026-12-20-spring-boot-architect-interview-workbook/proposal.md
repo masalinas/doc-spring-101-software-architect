@@ -27,7 +27,7 @@ Preparing for a senior technical interview focused on **Spring Boot from a Softw
 
 - New files to be added in the repository during implementation:
   - `scripts/content_data.py` and modular content files (`scripts/modules_*.py`) holding the 100 questions and solutions.
-  - `scripts/generate_html_pdf.py` compiling the styled HTML5 document (`docs/spring-boot-architect-interview-workbook.html`) and final PDF (`spring-boot-architect-interview-workbook.pdf`).
+  - `scripts/generate_html_pdf.py` compiling the styled HTML5 document (`dist/spring-boot-architect-interview-workbook.html`) and final PDF (`dist/spring-boot-architect-interview-workbook.pdf`).
   - `scripts/verify_workbook.py` for automated artifact verification.
   - `README.md` documenting how to regenerate and verify the workbook.
 - Runtime dependencies (already present in the local environment): Python 3 with `pypdf`, Google Chrome / Chromium Headless for PDF rendering, and `pdftotext` (optional check for indentation verification).

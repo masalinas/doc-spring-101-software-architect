@@ -22,7 +22,7 @@ See [proposal.md](proposal.md) for motivation and scope. The workspace currently
 ## Decisions
 
 ### 1. Publishing Pipeline: HTML5 + CSS Print -> Headless Chrome -> `pypdf`
-- **Choice**: Mirror the reference workbook's exact pipeline (`scripts/generate_html_pdf.py`): build a self-contained HTML5 document (`docs/spring-boot-architect-interview-workbook.html`), render to A4 PDF via `google-chrome-stable --headless --print-to-pdf`, then post-process with `pypdf` to inject both the hierarchical Document Outline (sidebar bookmarks) and ISO 32000-1 `/ActualText` wrappers on monospaced code lines.
+- **Choice**: Mirror the reference workbook's exact pipeline (`scripts/generate_html_pdf.py`): build a self-contained HTML5 document (`dist/spring-boot-architect-interview-workbook.html`), render to A4 PDF (`dist/spring-boot-architect-interview-workbook.pdf`) via `google-chrome-stable --headless --print-to-pdf`, then post-process with `pypdf` to inject both the hierarchical Document Outline (sidebar bookmarks) and ISO 32000-1 `/ActualText` wrappers on monospaced code lines.
 - **Rationale**: Headless Chrome preserves HTML `id` attributes as PDF `/Names -> /Dests` named destinations and `<a href="#...">` links as working PDF `/Link` annotations, while giving full Flexbox/Grid CSS layout control. Post-processing with `pypdf` (`writer.append(reader)` after mutating page content streams in place) preserves all named destinations and clickable links while adding the collapsible sidebar bookmark tree.
 - **Alternatives considered**:
   - *Pandoc + XeLaTeX*: Native bookmarks, but significantly harder to reproduce the exact modern card/badge/gradient-banner CSS styling of the reference workbook.
