@@ -18,20 +18,18 @@ PDF_PATH = os.path.join(DIST_DIR, "spring-boot-architect-interview-workbook_en.p
 
 
 CSS_STYLES = r"""
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
-
 @page {
   size: A4 portrait;
   margin: 18mm 14mm 18mm 14mm;
   @bottom-right {
     content: "Page " counter(page);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     font-size: 8pt;
     color: #64748b;
   }
   @bottom-left {
     content: "Spring Boot Software Architect — __TOTAL_Q__ Interview Questions & Solutions";
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     font-size: 8pt;
     color: #64748b;
   }
@@ -47,7 +45,7 @@ CSS_STYLES = r"""
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 9.2pt;
   line-height: 1.52;
   color: #1e293b;
@@ -199,7 +197,7 @@ body {
 }
 
 .module-tag {
-  font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+  font-family: "Menlo", "DejaVu Sans Mono", Consolas, Monaco, "Courier New", monospace;
   font-size: 7.5pt;
   background-color: #f0fdf4;
   color: #15803d;
@@ -331,7 +329,7 @@ body {
 pre {
   background-color: #0f172a;
   color: #f8fafc;
-  font-family: 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, Monaco, monospace;
+  font-family: "Menlo", "DejaVu Sans Mono", Consolas, Monaco, "Courier New", monospace;
   font-size: 7.6pt;
   line-height: 1.42;
   padding: 10px 12px;
@@ -353,7 +351,7 @@ pre {
 }
 
 code {
-  font-family: 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, Monaco, monospace;
+  font-family: "Menlo", "DejaVu Sans Mono", Consolas, Monaco, "Courier New", monospace;
   font-size: 8.2pt;
   background-color: #f1f5f9;
   color: #0f172a;
@@ -493,7 +491,7 @@ th {
 
 .toc-list .toc-range {
   color: #64748b;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "Menlo", "DejaVu Sans Mono", Consolas, Monaco, "Courier New", monospace;
   font-size: 7.4pt;
 }
 
@@ -850,6 +848,7 @@ def inject_actualtext_indentation(reader):
         mono_fonts = set()
 
         for fname, fobj in fonts.items():
+            fobj = fobj.get_object()
             if '/ToUnicode' in fobj:
                 cmaps[fname] = parse_cmap(fobj['/ToUnicode'].get_data().decode('latin1'))
             widths = fobj.get('/Widths')
@@ -858,7 +857,7 @@ def inject_actualtext_indentation(reader):
                 if len(non_zero) == 1:
                     mono_fonts.add(fname)
             base_font = str(fobj.get('/BaseFont', ''))
-            if 'Mono' in base_font or 'Courier' in base_font:
+            if any(k in base_font for k in ('Mono', 'Courier', 'Menlo', 'Monaco', 'Consolas')):
                 mono_fonts.add(fname)
 
         if not mono_fonts:
@@ -868,8 +867,8 @@ def inject_actualtext_indentation(reader):
         code_xs = []
         for m in bt_blocks:
             b = m.group(0)
-            fm = re.search(r'(/F\d+)\s+[\d\.]+\s+Tf', b)
-            if fm and fm.group(1) in mono_fonts:
+            fm = re.search(r'(/F\d+)\s+([\d\.]+)\s+Tf', b)
+            if fm and fm.group(1) in mono_fonts and float(fm.group(2)) <= 10.5:
                 tm_match = re.search(r'1\s+0\s+0\s+-1\s+([\d\.]+)\s+([\d\.]+)\s+Tm', b)
                 if tm_match:
                     code_xs.append(float(tm_match.group(1)))
@@ -879,9 +878,9 @@ def inject_actualtext_indentation(reader):
 
         pre_xs = [x for x in code_xs if x >= 30.0]
         base_x = min(pre_xs) if pre_xs else min(code_xs)
-        char_w = 6.2
+        char_w = 6.1015625
         for fname in mono_fonts:
-            fobj = fonts[fname]
+            fobj = fonts[fname].get_object()
             widths = fobj.get('/Widths')
             if widths:
                 for w in widths:
@@ -894,8 +893,8 @@ def inject_actualtext_indentation(reader):
         page_wrapped = 0
         for m in reversed(bt_blocks):
             block = m.group(0)
-            f_match = re.search(r'(/F\d+)\s+[\d\.]+\s+Tf', block)
-            if not f_match or f_match.group(1) not in mono_fonts:
+            f_match = re.search(r'(/F\d+)\s+([\d\.]+)\s+Tf', block)
+            if not f_match or f_match.group(1) not in mono_fonts or float(f_match.group(2)) > 10.5:
                 continue
             tm_match = re.search(r'1\s+0\s+0\s+-1\s+([\d\.]+)\s+([\d\.]+)\s+Tm', block)
             if not tm_match:
@@ -909,12 +908,10 @@ def inject_actualtext_indentation(reader):
             num_spaces = max(leading_from_txt, leading_from_x)
             if num_spaces > 0:
                 actual_line = (' ' * num_spaces) + txt.lstrip(' ')
-            else:
-                actual_line = txt
-            hex_content = 'FEFF' + actual_line.encode('utf-16-be').hex().upper()
-            wrapped = f'/Span <</ActualText <{hex_content}>>> BDC\n{block}\nEMC'
-            new_data = new_data[:m.start()] + wrapped + new_data[m.end():]
-            page_wrapped += 1
+                hex_content = 'FEFF' + actual_line.encode('utf-16-be').hex().upper()
+                wrapped = f'/Span <</ActualText <{hex_content}>>> BDC\n{block}\nEMC'
+                new_data = new_data[:m.start()] + wrapped + new_data[m.end():]
+                page_wrapped += 1
 
         if page_wrapped > 0:
             contents_obj.set_data(new_data.encode('latin1'))
@@ -936,8 +933,7 @@ def add_pdf_bookmarks(pdf_path, modules):
     reader = pypdf.PdfReader(pdf_path)
     inject_actualtext_indentation(reader)
 
-    writer = pypdf.PdfWriter()
-    writer.append(reader)
+    writer = pypdf.PdfWriter(clone_from=reader)
     writer.page_mode = "/UseOutlines"
 
     def get_page(target_id):
@@ -964,7 +960,7 @@ def add_pdf_bookmarks(pdf_path, modules):
             if p_num is None and "id" in item:
                 p_num = get_page(item["id"])
             if p_num is not None:
-                node = writer.add_outline_item(item["title"], p_num, parent=parent)
+                node = writer.add_outline_item(title=item["title"], page_number=p_num, parent=parent)
                 added_count += 1
                 if "children" in item:
                     add_items(item["children"], parent=node)
